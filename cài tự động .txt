@@ -1,0 +1,31 @@
+# VÒNG LẶP CHÍNH (MAIN LOOP)
+While (Auto_On == True):
+    
+    # BƯỚC 1: KIỂM TRA ĐIỀU KIỆN SỐNG CÒN (Fix lỗi đứng im khi chết)
+    If (Player.IsDead):
+        Click_Button("Hồi_Sinh")
+        Wait(3s) # Chờ load lại bản đồ
+        Move_To("Bãi_Quái")
+        Continue # Quay lại đầu vòng lặp
+
+    # BƯỚC 2: TÌM MỤC TIÊU (Fix lỗi đánh không trúng mục tiêu)
+    Target = Find_Nearest_Mob(Radius=500) # Tìm quái trong phạm vi gần
+    
+    If (Target == None):
+        Move_To("Điểm_Trung_Tâm_Bãi") # Nếu không thấy quái, quay về tâm bãi
+        Wait(1s)
+        Continue
+
+    # BƯỚC 3: TIẾP CẬN VÀ TẤN CÔNG (Fix lỗi kẹt quái/địa hình)
+    While (Target.IsAlive and Target.In_Range):
+        Face_To(Target) # Luôn xoay mặt về phía quái
+        Use_Skill_Combo() # Đánh skill
+        
+        # Kiểm tra kẹt: Nếu sau 5 giây quái không mất máu -> Reset mục tiêu
+        If (Time_Elapsed > 5s and Target.HP == Max_HP):
+            Blacklist(Target) # Bỏ qua con quái bị lỗi/kẹt này
+            Break 
+
+    # BƯỚC 4: DỌN DẸP (Fix lỗi đầy túi đồ không farm được)
+    If (Bag.IsFull):
+        Use_Skill("Bán_Đồ_Nhanh") hoặc Move_To("NPC_Bán_Đồ")
